@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf8f1">
+<title>Tempo · Chess lessons</title>
+<style>:root{--paper:#faf8f1;--ink:#172f27;--pine:#184b3b;--muted:#617169;--edge:#dedfd3;--mint:#e5ede3;--serif:Georgia,'Times New Roman',serif;--gold:#b88741}
+*{box-sizing:border-box}
+body{background:var(--paper);margin:0;color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body:has(dialog[open]){overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:550;font-size:14px;cursor:pointer;min-height:44px;padding:0 10px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:10px}
+button:disabled{opacity:.3;cursor:default}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+button:active:not(:disabled){filter:brightness(.88)}
+@media(hover:hover){button:hover:not(:disabled,.cell){background-color:#1e402810}.primary:hover:not(:disabled){background-color:#10382a}}
+.icon{width:20px;height:20px;flex:none}
+.square{width:44px;padding:0;flex:none}
+header{border-bottom:1px solid var(--edge)}
+.bar,main{width:min(1060px,92%);margin:auto}
+.bar,.brand,nav,.moves,.extras,#turn,.kicker,.dialogHead,.row,.meta{display:flex;align-items:center}
+.bar,.extras,.dialogHead,.meta{justify-content:space-between}
+.bar{height:78px}
+.brand{font:italic 700 32px var(--serif);letter-spacing:-1.5px;gap:9px;color:var(--pine)}
+#logo{width:36px;height:38px;border-radius:11px;background:var(--pine);display:grid;place-items:center}
+#logo svg{width:31px;transform:scaleX(-1)}
+#logo svg,#logo path{stroke:var(--pine)}
+nav{gap:9px}
+#save[aria-pressed=true] svg{fill:var(--pine)}
+#library{padding:0 15px;border:1px solid var(--edge);border-radius:30px;min-height:39px}
+#library svg{width:18px}
+main{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(320px,1fr);grid-template-rows:auto 1fr;gap:0 clamp(36px,6vw,82px);margin:clamp(28px,6vh,78px) auto;width:min(1060px,92%,calc(120vh + 130px))}
+.intro{align-self:end;padding-top:clamp(12px,5vh,60px);min-width:0}
+.play{grid-area:1/1/3/2;min-width:0}
+.kicker{color:var(--pine);text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:1.65px;gap:12px}
+.rule{width:24px;height:1px;background:var(--gold)}
+#counter{color:var(--muted);font-weight:600;letter-spacing:1px}
+h1,h2{margin:12px 0 5px;font:normal clamp(38px,4vw,55px)/1.07 var(--serif);letter-spacing:-.04em;overflow-wrap:anywhere}
+#byline{color:var(--muted);font-size:15px}
+#meter{display:flex;gap:5px;margin:25px 0 34px}
+#meter i{flex:1;background:#dde1d6;height:4px;border-radius:4px}
+#meter .done{background:var(--pine)}
+#meter .current{background:#c49a55}
+#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;border-radius:12px;overflow:hidden;box-shadow:0 6px 16px #1c341e0c,0 1px 2px #1c341e1a;isolation:isolate;user-select:none;-webkit-user-select:none}
+.cell{position:relative;border-radius:0;padding:0;min-height:0;width:100%;height:100%;background:var(--tile);color:var(--opposite);--tile:#efe5ce;--opposite:#547767}
+.cell.dark{--tile:#628674;--opposite:#f5eedb}
+.cell.last{background:color-mix(in srgb,var(--tile),#edcb57 47%)}
+.cell.selected{background:#e6bf5d}
+.cell.cue{box-shadow:inset 0 0 0 4px #da9d30}
+.cell svg{position:absolute;width:94%;height:94%;inset:3%;pointer-events:none;filter:drop-shadow(0 1px 0 #142a1930)}
+.cell small{position:absolute;font:700 clamp(8px,1vw,11px)/1 system-ui;pointer-events:none}
+.rank{top:5%;left:5%}.file{bottom:5%;right:5%}
+.cell.target:after{content:'';position:absolute;width:27%;height:27%;background:#153c3180;border-radius:50%}
+.cell.capture:after{width:85%;height:85%;background:none;border:4px solid #183b3070}
+.moves{gap:3px;margin:10px 0}
+#track{display:flex;flex:1;overflow:auto;scrollbar-width:none;align-items:center;gap:1px;mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);padding:0 5px}
+#track button{padding:0 7px;font-size:14px;min-height:36px;flex:none;color:var(--muted)}
+#track span{font-size:12px;color:var(--muted);margin:0 0 0 6px}
+#track .active{background:var(--mint);color:var(--pine);font-weight:700}
+#flip{border-left:1px solid var(--edge);border-radius:0;margin-left:2px}
+.coach{min-width:0}
+#turn{font-size:14px;gap:9px;color:var(--pine);font-weight:650}
+.disc{display:inline-block;width:15px;height:15px;border-radius:50%;background:white;border:1.6px solid var(--ink);box-shadow:0 1px 1px #0002}
+.disc.black{background:var(--ink)}
+#prompt{font:normal 27px/1.3 var(--serif);letter-spacing:-.02em;margin:14px 0;overflow-wrap:anywhere}
+#prompt.note{font:17px/1.55 system-ui;letter-spacing:0}
+#feedback:not(:empty){font-size:15px;padding:12px 15px;border-radius:10px;background:#f3ebd6;margin:12px 0;color:#694916}
+#actions,.buttons{display:flex;gap:12px;margin-top:26px}
+#actions button,.buttons button,.wide{border:1px solid #cbd2c7;min-height:50px;border-radius:14px;flex:1;white-space:nowrap;font-size:15px}
+.primary,#actions .primary,.buttons .primary{background:var(--pine);color:white;border-color:var(--pine)}
+.extras{margin-top:24px;padding-top:12px;border-top:1px solid var(--edge)}
+.extras button{font-size:13px;padding:0;color:var(--muted)}
+.extras svg{width:16px}
+dialog{padding:0;border:0;border-radius:22px;background:var(--paper);color:var(--ink);width:min(560px,96%);max-height:89dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#10291fd1;backdrop-filter:blur(3px)}
+dialog section{padding:0 24px 26px}
+.dialogHead{padding:16px 0 10px;position:sticky;top:0;background:var(--paper);z-index:1}
+h2{font-size:33px;margin:0}
+h3{font-size:12px;letter-spacing:1.35px;text-transform:uppercase;color:var(--muted);margin:22px 0 6px}
+#content p,.meta{font-size:14px;line-height:1.6;color:var(--muted)}
+.meta button{font-size:13px;color:var(--pine)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tabs button{border:1px solid var(--edge);border-radius:24px;min-height:35px;font-size:13px}
+.tabs .on{background:var(--pine);color:white}
+.row{border-bottom:1px solid var(--edge)}
+.row>button:first-child{justify-content:flex-start;text-align:left;padding:13px 1px;flex:1;gap:12px;min-width:0}
+.thumb{background:var(--mint);display:grid;place-items:center;flex:none;width:44px;height:48px;border-radius:9px}
+.thumb svg{width:36px}
+.row div{flex:1;min-width:0;overflow-wrap:anywhere}
+.row strong{display:block;font:normal 21px/1.2 var(--serif)}
+.row small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:4px}
+.row em{font-size:12px;font-style:normal;color:var(--pine)}
+textarea,select,input:not([type=checkbox]){width:100%;border:1px solid var(--edge);border-radius:10px;padding:10px;background:white}
+textarea{min-height:128px}
+label{display:block;margin:14px 0;font-size:14px}
+#err{color:#913611}
+.wide{width:100%}
+#notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-radius:14px;padding:10px 16px;text-align:center;font-size:14px;width:max-content;max-width:90%;pointer-events:none}
+#notice:empty{display:none}
+.promote svg{width:44px}
+@media(max-width:800px){
+.bar,main{width:min(92%,520px)}
+.bar{height:59px}
+.brand{font-size:28px;gap:7px}#logo{width:30px;height:32px;border-radius:8px}#logo svg{width:27px}
+nav{gap:3px;margin-right:-8px}#library{font-size:13px;min-height:35px;padding:0 12px}
+main{display:block;margin:0 auto;padding-bottom:env(safe-area-inset-bottom)}
+.intro{padding:18px 2px 0}
+h1{font-size:clamp(30px,8.6vw,40px);margin:5px 0 0}
+.kicker{font-size:10px;gap:9px}
+#byline{font-size:13px;margin-top:4px}
+#byline:not(.match){display:none}
+#meter{margin:13px 0 16px;gap:4px}#meter i{height:3px}
+.moves{margin:3px 0 12px;border-bottom:1px solid var(--edge);padding-bottom:3px}
+#track button{font-size:13px;padding:0 6px}
+#prompt{font-size:clamp(21px,5.8vw,26px);line-height:1.24;margin:8px 0}
+#prompt.note{font-size:16px;line-height:1.45}
+#actions{margin-top:16px;gap:9px}
+#actions button{min-height:48px;font-size:14px}
+.extras{margin:13px 0 5px;border:0;padding:0}
+dialog section{padding:0 16px 20px}
+}
+@media(max-height:730px) and (max-width:800px) and (orientation:portrait){.bar{height:50px}.intro{padding-top:10px}#meter{margin:8px 0 10px}.moves{margin:1px 0 8px;padding:0}#actions{margin-top:10px}#prompt{font-size:20px}main,.bar{width:min(92%,53vh)}}
+@media(max-width:359px){#actions button{font-size:13px;padding:0 6px;gap:5px}.moves{gap:0}.moves .square{width:36px}}
+@media(orientation:landscape) and (max-width:800px) and (min-width:570px){
+.bar,main{width:94%}.bar{height:48px}main{display:grid;grid-template-columns:1fr 1fr;gap:0 5%;margin:12px auto}
+.intro{padding-top:4px}h1{font-size:29px}#prompt{font-size:21px}#actions button{font-size:13px;gap:4px;padding:0 5px}
+}
+@media(prefers-reduced-motion:no-preference){
+#prompt{transition:color .15s}
+.cell.last svg{animation:appear .21s ease-out}
+@keyframes appear{from{opacity:.68}to{opacity:1}}
+}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<div class="brand"><span id="logo"></span>Tempo</div>
+<nav><button id="library" data-i="library">Library</button><button id="save" class="square" aria-label="Bookmark lesson" data-i="save"></button></nav>
+</div></header>
+<main>
+<section class="intro">
+<div class="kicker"><span id="category"></span><span class="rule"></span><span id="counter"></span></div>
+<h1 id="title"></h1>
+<div id="byline"></div>
+<div id="meter"></div>
+</section>
+<section class="play" aria-label="Chess position">
+<div id="board"></div>
+<div class="moves">
+<button class="square" id="prev" data-i="back" aria-label="Previous move"></button>
+<div id="track"></div>
+<button class="square" id="next" data-i="next" aria-label="Next move"></button>
+<button class="square" id="flip" data-i="flip" aria-label="Flip board"></button>
+</div>
+</section>
+<section class="coach">
+<div id="message" aria-live="polite">
+<div id="turn"></div>
+<div id="prompt"></div>
+<div id="feedback"></div>
+</div>
+<div id="actions"></div>
+<div class="extras"><button data-i="rewind" id="restart">From start</button><button id="help" data-i="info">How to play</button></div>
+</section>
+</main>
+<dialog id="panel" aria-labelledby="heading"><section>
+<div class="dialogHead"><h2 id="heading"></h2><button data-i="close" class="square" aria-label="Close" id="close"></button></div>
+<div id="content"></div>
+</section></dialog>
+<div id="notice" role="status"></div>
+<script>// Board is indexed from a8 to h1. All moves return a new position.
+const Chess=(()=>{
+const files='abcdefgh', start='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+const name=i=>files[i%8]+(8-(i>>3)), index=s=>files.indexOf(s[0])+8*(8-Number(s[1]))
+const side=p=>!p?'':p===p.toUpperCase()?'w':'b', other=c=>c==='w'?'b':'w'
+function position(fen=start){
+ const [grid,c,r,e,,n]=fen.trim().split(/\s+/), rows=grid.split('/').map(row=>row.replace(/[1-8]/g,x=>'.'.repeat(+x)))
+ if(rows.length!==8||rows.some(row=>!/^([prnbqkPRNBQK.]{8})$/.test(row))||!['b','w'].includes(c)||!/^(-|[KQkq]+)$/.test(r)||!/^(-|[a-h][36])$/.test(e)||!Number.isInteger(+n)||+n<1||['K','k'].some(p=>grid.split(p).length!==2))throw Error('Check the six FEN fields.')
+ const s={b:rows.join('').split('').map(x=>x==='.'?'':x),c,r,ep:e==='-'?-1:index(e),ply:(+n-1)*2+(c==='b'?1:0)}
+ if(check(s,other(c)))throw Error('The side that just moved is in check.')
+ return s
+}
+const straight=[[1,0],[-1,0],[0,1],[0,-1]],diagonal=[[1,1],[-1,1],[1,-1],[-1,-1]],knights=diagonal.flatMap(([x,y])=>[[2*x,y],[x,2*y]])
+function pseudo(s,c,attacks=false){
+ let out=[],b=s.b
+ b.forEach((p,a)=>{
+  if(side(p)!==c)return
+  const t=p.toLowerCase(),x=a%8,y=a>>3
+  function add(z){
+   if(t==='p'&&(z<8||z>=56))for(const u of 'QRBN')out.push({a,z,u})
+   else out.push({a,z})
+  }
+  if(t==='p'){
+   const d=c==='w'?-8:8,f=a+d
+   if(!attacks&&!b[f]&&f>=0&&f<64){
+    add(f)
+    if(y===(c==='w'?6:1)&&!b[f+d])add(f+d)
+   }
+   for(const dx of [-1,1])if(x+dx>=0&&x+dx<8&&(attacks||side(b[f+dx])===other(c)||(s.ep===f+dx&&b[a+dx]===(c==='w'?'p':'P'))))add(f+dx)
+   return
+  }
+  const dirs=t==='n'?knights:t==='b'?diagonal:t==='r'?straight:straight.concat(diagonal)
+  for(const [dx,dy] of dirs){
+   for(let i=x+dx,j=y+dy;i>=0&&i<8&&j>=0&&j<8;i+=dx,j+=dy){
+    const z=i+8*j
+    if(side(b[z])!==c||attacks)add(z)
+    if(b[z]||t==='k'||t==='n')break
+   }
+  }
+  if(!attacks&&t==='k'&&a===(c==='w'?60:4)){
+   for(const d of [-1,1]){
+    let right=d===1?'K':'Q'
+    if(!s.r.includes(c==='w'?right:right.toLowerCase())||b[a+d]||b[a+2*d]||(d<0&&b[a-3])||b[a+(d===1?3:-4)]!==(c==='w'?'R':'r'))continue
+    if(!check(s,c)&&!check(play(s,{a,z:a+d}),c))add(a+2*d)
+   }
+  }
+ })
+ return out
+}
+function check(s,c){
+ const k=s.b.indexOf(c==='w'?'K':'k')
+ return pseudo(s,other(c),true).some(m=>m.z===k)
+}
+function play(s,{a,z,u}){
+ let b=s.b.slice(),p=b[a],t=p.toLowerCase(),r=s.r,c=s.c
+ b[z]=u?(c==='w'?u:u.toLowerCase()):p;b[a]=''
+ if(t==='p'&&z===s.ep)b[z+(c==='w'?8:-8)]=''
+ if(t==='k'){
+  r=r.replace(c==='w'?/[KQ]/g:/[kq]/g,'')
+  if(Math.abs(a-z)===2){
+   const corner=z>a?a+3:a-4
+   b[(a+z)/2]=b[corner];b[corner]=''
+  }
+ }
+ for(const i of [a,z])r=r.replace(({0:'q',7:'k',56:'Q',63:'K'})[i]||'','')
+ return {b,c:other(c),r,ep:t==='p'&&Math.abs(z-a)===16?(z+a)/2:-1,ply:s.ply+1}
+}
+function legal(s){return pseudo(s,s.c).filter(m=>!check(play(s,m),s.c))}
+function san(s,m,list=legal(s),suffix=true){
+ const {a,z,u}=m,p=s.b[a].toUpperCase(),cap=s.b[z]||p==='P'&&a%8!==z%8
+ let str=p==='P'?(cap?name(a)[0]:''):p
+ const rivals=list.filter(n=>n.a!==a&&n.z===z&&s.b[n.a]===s.b[a])
+ if(rivals.length)str+=!rivals.some(n=>n.a%8===a%8)?name(a)[0]:!rivals.some(n=>(n.a>>3)===(a>>3))?name(a)[1]:name(a)
+ str+=(cap?'x':'')+name(z)+(u?'='+u:'')
+ if(p==='K'&&Math.abs(z-a)===2)str=z>a?'O-O':'O-O-O'
+ if(suffix){let next=play(s,m);if(check(next,next.c))str+=legal(next).length?'+':'#'}
+ return str
+}
+const number=s=>(1+(s.ply>>1))+(s.c==='w'?'.':'...')
+function parse(pgn,fen){
+ let tags={},depth=0,notes={},moves=[],states=[]
+ let body=pgn.replace(/^\s*\[(\w+)\s+"(.*)"\]\s*$/gm,(_,k,v)=>{tags[k]=v;return ''})
+ let s=position(fen||tags.FEN);states.push(s)
+ for(let tok of body.match(/\{[^}]*\}|;[^\n]*|[()]|[^\s{}();]+/g)||[]){
+  if(tok==='('){depth++;continue}
+  if(tok===')'){if(--depth<0)throw Error('Unbalanced variation');continue}
+  if(depth)continue
+  if(/^[{;]/.test(tok)){
+   const note=tok.slice(1,tok[0]==='{'?-1:undefined).replace(/\[%[^\]]*\]/g,'').trim()
+   if(note)notes[moves.length]=[notes[moves.length],note].filter(Boolean).join(' ')
+   continue
+  }
+  tok=tok.replace(/^\d+\.+|^\.+|\$\d+|[!?+#]/g,'')
+  if(!tok||['1-0','0-1','1/2-1/2','*','e.p.'].includes(tok))continue
+  let list=legal(s),m=list.find(m=>san(s,m,list,false)===tok.replace(/0/g,'O'))
+  if(!m)throw Error('Cannot play '+number(s)+' '+tok)
+  moves.push({...m,label:san(s,m,list),num:number(s)})
+  s=play(s,m);states.push(s)
+  if(moves.length>600)throw Error('Limit each game to 600 half-moves.')
+ }
+ if(depth||!moves.length)throw Error('Expected a game with a main line.')
+ return {tags,states,moves,notes}
+}
+return {position,legal,play,san,number,parse,name,index,side,check}
+})()
+if(typeof module!=='undefined')module.exports=Chess
+</script>
+<script>// Original two-tone vector pieces, drawn on a 48-unit grid.
+const Art=(()=>{
+const shapes={
+ p:'<path d="M11 41Q10 35 17 31Q20 28 20 24H17Q15 22 17 20H20A7 7 0 1 1 28 20H31Q33 22 31 24H28Q28 28 31 31Q38 35 37 41Z"/>',
+ r:'<path d="M9 6H15V12H21V6H27V12H33V6H39V17L34 21V33L38 36V41H10V36L14 33V21L9 17Z"/>',
+ b:'<path d="M23 9C14 15 9 22 17 29L16 33Q19 35 9 36L6 40Q17 43 24 39Q31 43 42 40L39 36Q29 35 32 33L31 29C39 22 34 15 25 9Z"/><circle cx="24" cy="7" r="3.2"/>',
+ n:'<path d="M9 41L12 36C17 31 26 28 25 20Q22 24 18 24L12 30L8 30L5 26L6 23L12 16L13 11L17 10L16 4L22 8L27 5L27 10Q40 15 40 36L41 41Z"/>',
+ q:'<path d="M7 15L13 33L11 40Q24 43 37 40L35 33L41 15L32 24L33 10L27 22L24 7L21 22L15 10L16 24Z"/>'+[[7,14],[15,9],[24,6],[33,9],[41,14]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2.7"/>').join(''),
+ k:'<path d="M24 3V13M19 7H29" stroke-width="3.2"/><path d="M24 12Q15 16 20 24C10 12 1 23 11 30L14 33L12 40Q24 44 36 40L34 33L37 30C47 23 38 12 28 24Q33 16 24 12Z"/>'
+}
+const lines={p:'M18 24H30M13 37H35',r:'M10 17H38M15 21H33M15 33H33M11 36H37',b:'M17 29H31M17 33H31M24 17V24M20.5 20.5H27.5',n:'M18 15L16 17H18ZM9 25L10 24M27 14Q36 19 36 32M13 36H38',q:'M13 30Q24 26 35 30M14 33Q24 30 34 33M13 37Q24 34 35 37',k:'M20 24L24 28L28 24M13 31Q24 26 35 31M15 34Q24 30 33 34M14 38Q24 34 34 38'}
+function piece(p){
+ let t=p.toLowerCase(),white=p!==t,dark='#192823',light='#fffdf3'
+ return '<svg aria-hidden="true" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round" stroke="'+dark+'" stroke-width="1.95" fill="'+(white?light:dark)+'">'+shapes[t]+'<path d="'+lines[t]+'" stroke="'+(white?dark:light)+'" stroke-width="'+(white?1.8:1.45)+'" fill="none"/></svg>'
+}
+const icons={
+ library:'M3 4h4v16H3zM10 4h3v16h-3zM16 5l3-1 3 15-3 1z',
+ save:'M6 4Q6 3 7 3H17Q18 3 18 4V21L12 17L6 21Z',
+ flip:'M4 10A8 8 0 0 1 18 6L20 8M20 3V8H15M20 14A8 8 0 0 1 6 18L4 16M4 21V16H9',
+ hint:'M9 17C9 13 5 13 5 9A7 7 0 1 1 19 9C19 13 15 13 15 17ZM10 21H14',
+ eye:'M2 12Q12 -4 22 12Q12 28 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12',
+ back:'M15 5L8 12L15 19', next:'M9 5L16 12L9 19',arrow:'M4 12H20M14 6L20 12L14 18',
+ close:'M6 6L18 18M6 18L18 6',check:'M4 12L10 18L20 6',plus:'M12 4V20M4 12H20',
+ rewind:'M5 5V19M19 5L10 12L19 19Z',info:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 11V17M12 7V7.25',
+ trash:'M3 6H21M9 6V3H15V6M6 6L7 21H17L18 6M10 10V17M14 10V17'
+}
+function icon(key){return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="'+icons[key]+'"/></svg>'}
+return {piece,icon}
+})()
+</script>
+<script>const Tempo={items:[],add(pack){this.items.push(...pack)}}</script>
+<script>Tempo.add([
+{
+ id:"italian", category:"Openings", title:"The Italian Game", focus:"Development with a threat",
+ pgn:"1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3 Nf6 5.d3 d6 6.O-O O-O 7.Re1",
+ steps:{
+ "3.":["Develop your bishop so it targets the weakest square in Black’s camp.","Only the king guards f7. Look along the diagonal from f7 toward your side.","From c4 the bishop attacks f7 and clears the way to castle. That pressure matters even if you never take the pawn."],
+ "4.":["Which pawn move prepares to put two pawns side by side in the center?","The e-pawn is already on e4. Use a flank pawn to support d4 before advancing.","The c-pawn supports a future d4. The tradeoff is that the b1 knight will need another route, often via d2."],
+ "5.":["Black attacks e4. Defend it with a pawn and free your other bishop.","Move the pawn in front of your queen just one square.","The quiet d3 keeps e4 secure and opens the c1 bishop’s diagonal. White can still play d4 once the pieces are ready."],
+ "6.":["Get the king to safety and bring a rook closer to the center.","Tap the king and then g1 to castle short.","Castling moves the king away from the central files before they open. The rook can now step to e1."],
+ "7.":["Reinforce e4 with the rook you just activated.","Line the f1 rook up with your most advanced central pawn.","The rook supports e4 when the d-pawn advances. Think of castling, Re1 and d4 as parts of a single plan."]
+ }},
+{
+ id:"qg", category:"Openings", title:"The Queen’s Gambit", focus:"Challenge the center",
+ pgn:"1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Bg5 Be7 5.e3",
+ steps:{
+ "2.":["Challenge the pawn on d5 without moving a central pawn again.","Use the pawn beside your d-pawn. You can offer it temporarily.","If Black takes on c4, the d5 pawn leaves the center. White can often regain the pawn with the light-squared bishop."],
+ "3.":["Black declines the offer. Add another attacker to d5.","Bring the queenside knight toward the center.","The knight on c3 pressures d5 and supports e4. These two tasks explain why White moved the c-pawn first."],
+ "4.":["Develop your dark-squared bishop with a pin against the queen.","Follow the diagonal from c1 until the bishop attacks f6.","The knight helps hold d5. Moving it now would expose the queen. Black can break the pin by developing a bishop."],
+ "5.":["Support d4 and open a diagonal for the bishop still at home.","The c1 bishop is already outside the pawn chain, so you can safely close its old diagonal.","With e3, White supports d4 and prepares to recapture on c4. Moving the dark-squared bishop first preserved its freedom."]
+ }},
+{
+ id:"caro", category:"Openings", title:"The Caro-Kann", focus:"Build a sound defense", black:true,
+ pgn:"1.e4 c6 2.d4 d5 3.e5 Bf5 4.Nf3 e6 5.Be2 c5",
+ steps:{
+ "1...":["Prepare to challenge e4 with a supported d5 while keeping your c8 bishop free.","Use the pawn on the c-file to support d5.","The c6 pawn can recapture on d5. Unlike an early e6, it leaves the light-squared bishop a way out."],
+ "2...":["White has two pawns in the center. Challenge e4 immediately.","Put your d-pawn on the square your last move secured.","Black attacks e4. The choice between advancing, exchanging and defending now shapes White’s plan."],
+ "3...":["White has closed the center. Develop your bishop before playing e6.","The c8 bishop can reach a square where a later e6 will protect it.","On f5 the bishop stays outside the pawn chain. Playing e6 first would shut it in."],
+ "4...":["Now reinforce d5 and release the f8 bishop.","Move the e-pawn one square.","Black has a stable center. Look for the base of White’s pawn chain, the pawn that supports e5."],
+ "5...":["Attack the base of White’s central pawn chain.","Advance the pawn that started the Caro-Kann one more square.","The c5 break attacks d4. A second move by the same pawn is justified when it undermines the opponent’s center."]
+ }},
+{
+ id:"ruy",category:"Openings",title:"The Ruy Lopez",focus:"Pressure the defender",
+ pgn:"1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 Nf6 5.O-O Be7 6.Re1 b5 7.Bb3 d6 8.c3",
+ steps:{
+ "3.":["The e5 pawn is defended. Develop a piece that attacks its defender.","Look for a square on the f1 bishop’s diagonal from which it can attack the c6 knight.","The bishop puts indirect pressure on e5. Taking the knight immediately after ...a6 would allow ...dxc6 and, after Nxe5, ...Qd4, attacking both e4 and the knight."],
+ "4.":["Keep the pressure on c6 without trading your bishop.","Retreat one square along the same diagonal, toward the edge.","The bishop stays active. Black can push it again, but that costs another pawn move and creates a target on b5."],
+ "5.":["The e4 pawn is attacked. In the main line White prioritizes king safety. How?","The kingside is clear. If Black takes e4, White can challenge the center with d4.","Castling prepares to bring a rook to e1. Taking the pawn allows 5...Nxe4 6.d4, opening lines while Black’s king is still in the center."],
+ "7.":["Find a safe retreat that redirects the bishop toward f7.","Step back one square diagonally toward the center.","On b3 the bishop looks down the long diagonal to f7. Black may later play ...Na5 to chase it."],
+ "8.":["Give the bishop a retreat on c2 and prepare d4 with one move.","Which pawn currently blocks c2?","With c3 the pawn supports d4 and frees c2. Look for moves that serve both an attacking and a defensive purpose."]
+ }},
+{
+ id:"file",category:"Middlegame",title:"Own the open file",focus:"Turn an empty file into an entry point",
+ fen:"5rk1/ppp2pbp/6p1/4p3/4P3/6P1/PPP2PBP/R5K1 w - - 0 1",pgn:"1.Rd1 Re8 2.Rd7",
+ steps:{
+ "1.":["Your rook is idle. Which file gives it an unobstructed path into Black’s position?","Find the only file with no pawns of either color.","The d-file offers a route into Black’s camp. If Black contests it, assess the rook trade. In this line Black leaves the file open."],
+ "2.":["Invade on a square that attacks both c7 and f7.","The seventh rank is often where the opponent’s pawns are most vulnerable.","The rook attacks sideways and restricts the black king. Always identify a useful entry square before spending time on an open file."]
+ }},
+{
+ id:"minority",category:"Middlegame",title:"The minority attack",focus:"Create a lasting pawn weakness",
+ fen:"r1b2rk1/pp2qppp/2p2n2/3p4/1P1P4/3BPN2/P1Q2PPP/1R3RK1 w - - 0 1",pgn:"1.b5 Bd7 2.bxc6 bxc6 3.Rb7",
+ steps:{
+ "1.":["White has two queenside pawns against three. Challenge the pawn that supports d5.","Push the b-pawn until it attacks c6.","The smaller pawn group can force exchanges. White aims to leave Black with a pawn on c6 that no neighboring pawn can defend."],
+ "2.":["Make the exchange that can open a file for your rook.","Use your b-pawn to capture the base of the central chain.","In this line Black recaptures with the b-pawn. The new c6 pawn is backward and the b-file opens."],
+ "3.":["Use the newly opened file to attack a bishop on the seventh rank.","Look across the seventh rank from b7.","The rook attacks d7 and a7. White can combine this pressure with an attack on c6. The pawn exchange created both opportunities."]
+ }},
+{
+ id:"fork",category:"Middlegame",title:"The knight fork",focus:"Win material with check",
+ fen:"2q3k1/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1",pgn:"1.Ne7+ Kf8 2.Nxc8",
+ steps:{"1.":["Find a knight move that attacks the king and queen at once.","Which square is a knight’s jump from both g8 and c8?","A check buys time. Black has to answer it before saving the queen."],"2.":["Collect the material before the queen gets away.","Jump to the back rank.","With the king out of check, the knight can take the queen. Work backward from valuable targets to find potential forks."]}},
+{
+ id:"pin",category:"Middlegame",title:"An absolute pin",focus:"Count the real defenders",
+ fen:"4k3/4n3/2q5/1P6/8/8/8/4R1K1 w - - 0 1",pgn:"1.bxc6",
+ steps:{"1.":["The knight seems to defend the queen. Can you take her anyway?","Trace the e-file from your rook to the black king.","The knight cannot leave e7 because the rook would check the king. A pinned defender may be unable to recapture."]}},
+{
+ id:"outpost",category:"Middlegame",title:"A permanent outpost",focus:"Find a home for a knight",
+ fen:"2r3k1/pp3ppp/3p4/4p3/4P3/2N5/PPP2PPP/3R2K1 w - - 0 1",pgn:"1.Nd5",
+ steps:{"1.":["Find a central square for the knight that no enemy pawn can attack.","Black’s c-pawn is gone and the e-pawn has already advanced. Your e4 pawn protects the square.","From d5 the knight attacks c7, e7 and f6. Black cannot chase it with a pawn. Check the neighboring pawn files whenever you look for an outpost."]}},
+{
+ id:"opposition",category:"Endgames",title:"Take the opposition",focus:"Make the other king yield",
+ fen:"8/4k3/8/8/4K3/4P3/8/8 w - - 0 1",pgn:"1.Ke5 Kd7 2.Kf6 Ke8 3.Ke6 Kf8 4.Kd7",
+ steps:{
+ "1.":["Force Black to yield ground. Where should your king stand?","Face the black king with one empty square between you.","The kings face each other and Black must move. This is direct opposition. Watch which side the defending king abandons."],
+ "2.":["Black moved left. Step around the king on the other side.","Advance diagonally to the right.","The king leads the pawn. From f6 it can control e7 and prevent Black from coming straight back."],
+ "3.":["Take the opposition again, this time on the sixth rank.","Return to the pawn’s file, keeping a single square between the kings.","The king now controls the pawn’s path. Black must yield one of the two entry squares."],
+ "4.":["Enter the seventh rank on the side Black just left open.","Take the diagonal toward the d-file.","The king covers e8, the promotion square. Bring the pawn forward while keeping the defending king out."]
+ }},
+{
+ id:"square",category:"Endgames",title:"The rule of the square",focus:"Calculate a pawn race",
+ fen:"8/8/8/1P4k1/8/8/8/7K w - - 0 1",pgn:"1.b6 Kf5 2.b7 Ke6 3.b8=Q",
+ steps:{
+ "1.":["Can the pawn queen unaided? Start the race.","Count three steps to b8. The black king needs five moves to reach the b-file.","After b6, imagine a square with corners b6, b8, d8 and d6. Black cannot enter it in one move, so the pawn cannot be caught."],
+ "3.":["Finish the race. Promote to the most powerful piece.","Tap b7, then b8 and choose the queen.","The pawn has outrun the king. This shortcut works for an unobstructed passed pawn. Always account for a possible two-square first move."]
+ }},
+{
+ id:"lucena",category:"Endgames",title:"The Lucena bridge",focus:"Shelter a king from checks",
+ fen:"1K6/1P2k3/8/8/8/8/r7/3R4 w - - 0 1",pgn:"1.Rd4 Ra1 2.Kc7 Rc1+ 3.Kb6 Rb1+ 4.Kc6 Rc1+ 5.Kb5 Rb1+ 6.Rb4",
+ steps:{
+ "1.":["Your king blocks promotion. Prepare a rook shield before walking it out.","Lift the d1 rook to the fourth rank. Keep the black king cut off.","The rook can slide across the fourth rank later. For now it keeps the opposing king away along the d-file."],
+ "2.":["Clear the promotion square while keeping the pawn protected. Head toward the d-file.","Step diagonally toward the rook’s file.","Black can check from behind. Walk down toward your rook while keeping the pawn safe."],
+ "3.":["Leave the c-file and stay next to the pawn on the sixth rank.","Move directly below the pawn.","The king is one rank closer to shelter. Black checks again to keep you busy."],
+ "5.":["Step into position to use the bridge. Which fifth-rank square threatens promotion?","Move onto the pawn’s file. Black’s own king is too far away to take it.","Now the king can protect a rook on b4. Black has one more check from behind."],
+ "6.":["Block the check with a protected rook.","Slide the rook from d4 onto the b-file.","The king guards b4. If Black trades rooks, the pawn queens easily. Otherwise the rook blocks the checks and b8 is free."]
+ }},
+{
+ id:"philidor",category:"Endgames",title:"The Philidor defense",focus:"Hold a rook ending",black:true,
+ fen:"4k3/7R/r7/4PK2/8/8/8/8 b - - 0 1",pgn:"1...Rb6 2.e6 Rb1 3.Kf6 Rf1+ 4.Ke5 Re1+",
+ steps:{
+ "1...":["Keep White’s king off the sixth rank. Slide the rook one file toward the center.","Stay on the sixth rank. Look for b6.","The rook cuts off the sixth rank. Wait here until the pawn advances and takes away its own king’s shelter."],
+ "2...":["The pawn has advanced. Prepare to check from far behind.","Drop the rook all the way to White’s first rank.","The pawn can no longer shield the king on e6. From the first rank your rook has room to check at a distance."],
+ "3...":["The king is threatening mate on h8. Check from behind.","Match the king’s file with your rook.","The king has no shelter in front of the pawn. Continue checking while the defending king guards the promotion area."],
+ "4...":["Keep checking from the back rank.","Slide one file to follow the king.","The king must move again or block the check. If it retreats far enough, the pawn becomes vulnerable. This is the Philidor drawing method."]
+ }}
+])
+</script>
+<script>Tempo.add([
+{
+ id:"opera",category:"Master games",title:"The Opera Game",focus:"Morphy vs. the Allies · Paris, 1858",
+ pgn:"1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6 7.Qb3 Qe7 8.Nc3 c6 9.Bg5 b5 10.Nxb5 cxb5 11.Bxb5+ Nbd7 12.O-O-O Rd8 13.Rxd7 Rxd7 14.Rd1 Qe6 15.Bxd7+ Nxd7 16.Qb8+ Nxb8 17.Rd8# 1-0",
+ steps:{
+ "6.":["Black has no pieces developed. Bring out a piece that makes an immediate threat.","The queen already looks at f7. Add a second attacker.","The bishop and queen threaten mate on f7. Black must respond, giving Morphy time to develop with threats."],
+ "7.":["The knight blocks your queen. Attack f7 from another angle and threaten b7 too.","Send the queen along the third rank to the b-file.","Now the queen attacks b7 directly and backs up the bishop’s attack on f7. Black’s queen has to defend."],
+ "8.":["You could grab b7. Instead, develop your last knight toward the center.","Choose a square that puts pressure on d5 and e4.","Taking b7 allows a queen exchange after ...Qb4+. Morphy prefers to keep queens on the board with Black’s king still in the center."],
+ "10.":["Black attacks the bishop. Find a knight sacrifice that opens a diagonal to the king.","Remove the pawn attacking the bishop. If the c-pawn takes, b5 becomes a checking square.","After Black accepts the sacrifice, White’s bishop gives check along b5–e8. Black will have to block the diagonal."],
+ "12.":["Bring a rook to the open d-file and move the king to safety in one move.","Castle on the side where the queen started. Tap e1, then c1.","The d7 knight is pinned against the king. Castling long adds a rook to the attack on that knight."],
+ "14.":["Which piece has yet to join the attack? Bring it to the open file.","The h1 rook can replace the rook just sacrificed.","The second rook keeps Black tied to the defense of d7. Notice how every white piece is now involved."],
+ "16.":["Find the queen sacrifice that pulls the knight away from d8.","Give check along the back rank from the b-file.","The knight must take on b8. Now nothing can block a rook check from d8."],
+ "17.":["Deliver checkmate in one.","Your bishop on g5 protects the mating square.","The bishop guards the rook on d8. Black still has a rook on h8 and a bishop on f8, but neither can help."]
+ }},
+{
+ id:"nice",category:"Master games",title:"The quiet bishop",focus:"Karpov vs. Unzicker · Nice, 1974",
+ pgn:"e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5 d4 Qc7 Nbd2 Nc6 d5 Nd8 a4 Rb8 axb5 axb5 b4 Nb7 Nf1 Bd7 Be3 Ra8 Qd2 Rfc8 Bd3 g6 Ng3 Bf8 Ra2 c4 Bb1 Qd8 Ba7 Ne8 Bc2 Nc7 Rea1 Qe7 Bb1 Be8 Ne2 Nd8 Nh2 Bg7 f4 f6 f5 g5 Bc2 Bf7 Ng3 Nb7 Bd1 h6 Bh5 Qe8 Qd1 Nd8 Ra3 Kf8 R1a2 Kg8 Ng4 Kf8 Ne3 Kg8 Bxf7+ Nxf7 Qh5 Nd8 Qg6 Kh8 Nh5 1-0",
+ steps:{
+ "13.":["Karpov wants space and a closed center. Advance with an attack on a knight.","The c6 knight is in the path of a central pawn.","The pawn gains space and drives the knight back. A closed center gives White time for a slow attack on the wings."],
+ "14.":["Challenge Black’s queenside pawn chain and prepare to open a rook file.","Look at the pawn on b5 and the rook on a1.","The a-pawn challenges b5. After the exchange the a-file will be open. Occupying that file becomes a long-term project."],
+ "17.":["Reroute the d2 knight toward g3. Find the first step.","The rook moved to e1 earlier. Use the square it vacated.","The route through f1 frees the dark-squared bishop and points the knight toward the kingside. A retreat can improve two pieces."],
+ "24.":["Black wants to trade rooks on the a-file. Block the file with a protected bishop.","Trace the diagonal from e3 to the square just below the black rook.","The bishop on a7 is protected by the rook on a2. Black can no longer exchange rooks down the file, so White has time to double them."],
+ "26.":["Double the rooks while keeping the front rook on a2.","Which rook can move behind the one on a2?","Both rooks now support the a-file blockade. Karpov can turn to the other wing while Black struggles for space."],
+ "30.":["Open a second front by challenging the e5 pawn from the kingside.","The knight has moved to h2. Which pawn can now advance two squares?","White gains kingside space. Black’s pieces have trouble crossing the board to defend both wings."],
+ "44.":["Bring a knight into the attack on g7. Choose the knight that can reach the h-file.","The g3 knight can join the queen beside Black’s king.","The knight on h5 attacks g7 alongside the queen. Black resigned. The bishop on a7 never had to move again."]
+ }},
+{
+ id:"newyork",category:"Master games",title:"The king’s march",focus:"Capablanca vs. Tartakower · New York, 1924",
+ pgn:"1. d4 e6 2. Nf3 f5 3. c4 Nf6 4. Bg5 Be7 5. Nc3 O-O 6. e3 b6 7. Bd3 Bb7 8. O-O Qe8 9. Qe2 Ne4 10. Bxe7 Nxc3 11. bxc3 Qxe7 12. a4 Bxf3 13. Qxf3 Nc6 14. Rfb1 Rae8 15. Qh3 Rf6 16. f4 Na5 17. Qf3 d6 18. e4 fxe4 19. Qxe4 g6 20. Re1 Qd7 21. g3 Kf8 22. Kg2 Rf7 23. h4 d5 24. cxd5 exd5 25. Qxe8+ Qxe8 26. Rxe8+ Kxe8 27. h5 Rf6 28. hxg6 hxg6 29. Rh1 Kf8 30. Rh7 Rc6 31. g4 Nc4 32. g5 Ne3+ 33. Kf3 Nf5 34. Bxf5 gxf5 35. Kg3 Rxc3+ 36. Kh4 Rf3 37. g6 Rxf4+ 38. Kg5 Re4 39. Kf6 Kg8 40. Rg7+ Kh8 41. Rxc7 Re8 42. Kxf5 Re4 43. Kf6 Rf4+ 44. Ke5 Rg4 45. g7+ Kg8 46. Rxa7 Rg1 47. Kxd5 Rc1 48. Kd6 Rc4 49. d5 Rc2 50. Rc7 Ra2 51. Kc6 Rxa4 52. d6 1-0",
+ steps:{
+ "18.":["Challenge the f5 pawn and open the center.","Push the pawn that is supported by the bishop on d3 and the queen on f3.","The e-pawn clears the e-file for a later rook move and challenges Black’s f5 pawn. After the exchange the queen occupies e4."],
+ "25.":["Start a series of exchanges that removes the queens and a pair of rooks.","Take the rook on e8 with check.","The queen trade lets the white king play a more active role. Watch how the h-pawn creates a path for the remaining rook."],
+ "29.":["Which file did the pawn exchange just open for the rook?","The h-pawns are both gone. Put the rook behind the empty file.","The open h-file is a route into the position. Look one move further and find the most disruptive rank."],
+ "30.":["Invade the seventh rank.","Slide the rook six squares up the same file.","The rook cuts the black king off from much of the board and attacks c7. White now has a secure foothold."],
+ "35.":["Black threatens c3. Ignore it and start walking the king toward h4.","Move one file closer to the h-pawn’s former home, staying on the third rank.","Capablanca values king activity more than the c3 pawn. The rook on h7 and the g-pawn give the king support."],
+ "37.":["Create a route for the king to g5 and fix Black’s attention on promotion.","Advance the passed pawn nearest Black’s king.","The pawn on g6 controls f7 and h7. Even after Black takes f4, White can march to g5 and f6."],
+ "39.":["Move the king close enough to protect the pawn’s next advance.","Choose the sixth-rank square that guards both g6 and g7.","The king supports g7. White can now use checks to gain time and then collect pawns on the queenside."],
+ "52.":["Black’s rook is far away on a4. Advance a second passer.","Push the pawn protected by your king on c6.","Black resigned. The rook and king cannot cope with the widely separated d- and g-pawns. The active white king made this possible."]
+ }}
+])
+</script>
+<script>'use strict'
+const $=id=>document.getElementById(id), {icon,piece}=Art, C=Chess
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const storagePrefix='tempo.v1.'+location.pathname.replace(/index\.html$/,'')+':'
+const color=s=>s.c==='w'?'White':'Black'
+const names={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'}
+const panel=$('panel'), cats=['Openings','Middlegame','Endgames','Master games','Imported']
+let timer
+function notice(t){$('notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',3200)}
+function read(k,def){try{return JSON.parse(localStorage.getItem(storagePrefix+k))??def}catch{return def}}
+function save(k,v){try{localStorage.setItem(storagePrefix+k,JSON.stringify(v));return true}catch{notice('Browser storage unavailable. Changes last only this session.');return false}}
+let progress=read('progress',{}), saved=read('saved',[]), imports=read('games',[]), lessons=[]
+function compile(l){
+ if(!/^[a-z0-9-]+$/.test(l.id)||Object.hasOwn(Object.prototype,l.id)||!l.title||!cats.includes(l.category))throw Error('Invalid lesson details')
+ let game=C.parse(l.pgn,l.fen)
+ if(!l.steps||Object.values(l.steps).some(v=>!Array.isArray(v)||v.length!==3||v.some(t=>typeof t!=='string'||!t.trim())))throw Error('Each challenge needs a question, hint and explanation')
+ let points=game.moves.flatMap((m,i)=>Object.hasOwn(l.steps,m.num)?[i]:[])
+ if(points.length===0||points.length!==Object.keys(l.steps).length)throw Error('Check the move numbers in '+l.title)
+ if(points.some((n,i)=>i>0&&n===points[i-1]+1))throw Error('Leave one reply between challenges')
+ return {...l,...game,points}
+}
+for(const l of [...Tempo.items,...imports]){
+ try{if(lessons.some(t=>t.id===l.id))throw Error('Duplicate ID');lessons.push(compile(l))}
+ catch(e){notice('Lesson skipped: '+l.title+' · '+e.message);console.warn(l.title,e)}
+}
+let lesson,pos,flipped,selected,legal,hint,feedback,result,filter='All'
+const state=()=>lesson.states[pos], record=()=>progress[lesson.id]
+const solved=i=>record().done.includes(i), complete=l=>l.points.every(i=>progress[l.id]?.done.includes(i))
+const challenge=()=>lesson.points.includes(pos)&&!solved(pos)
+const step=i=>lesson.steps[lesson.moves[i]?.num]
+const nextPoint=()=>lesson.points.find(i=>i>=pos&&!solved(i))
+const action=(id,txt,key,primary=false)=>'<button id="'+id+'" class="'+(primary?'primary':'')+'">'+(key?icon(key):'')+esc(txt)+'</button>'
+function show(title,body){
+ $('heading').textContent=title;$('content').innerHTML=body
+ if(!panel.open)panel.showModal()
+ panel.scrollTop=0
+}
+function openLesson(l){
+ lesson=l;flipped=!!l.black
+ panel.close()
+ progress[l.id]??={done:[],pos:l.points[0]}
+ const r=record()
+ r.done=r.done.filter(i=>l.points.includes(i))
+ $('category').textContent=l.category
+ $('title').textContent=l.title
+ document.title=l.title+' · Tempo'
+ $('byline').textContent=l.focus||''
+ $('byline').className=['Master games','Imported'].includes(l.category)?'match':''
+ mark()
+ go(Math.min(r.pos,l.points.find(i=>!solved(i))??l.moves.length))
+ window.scrollTo(0,0)
+}
+function mark(){
+ const is=saved.includes(lesson.id)
+ $('save').setAttribute('aria-pressed',is)
+ $('save').setAttribute('aria-label',is?'Remove bookmark':'Bookmark lesson')
+}
+function go(i,outcome=''){
+ if(i<0||i>lesson.moves.length)return
+ pos=i;selected=-1;feedback='';hint=0;result=outcome;legal=C.legal(state())
+ record().pos=pos;save('progress',progress);save('last',lesson.id)
+ paint();historyBar();coach()
+}
+function paint(){
+ const s=state(),last=lesson.moves[pos-1],active=challenge(),goal=lesson.moves[pos]
+ let html=''
+ for(let k=0;k<64;k++){
+  const i=flipped?63-k:k,sq=C.name(i),p=s.b[i]
+  const target=selected>=0&&legal.some(m=>m.a===selected&&m.z===i)
+  const cls=['cell',(k%8+(k>>3))%2?'dark':'',last&&(last.a===i||last.z===i)?'last':'',selected===i?'selected':'',target?'target'+(p?' capture':''):'',hint&&active&&goal.a===i?'cue':''].join(' ')
+  let label=sq+(p?', '+(C.side(p)==='w'?'white ':'black ')+names[p.toLowerCase()]:'')+(target?', legal destination':'')
+  html+='<button class="'+cls+'" data-sq="'+sq+'" aria-label="'+label+'" aria-pressed="'+(i===selected)+'">'+(k%8===0?'<small class="rank">'+sq[1]+'</small>':'')+(k>=56?'<small class="file">'+sq[0]+'</small>':'')+(p?piece(p):'')+'</button>'
+ }
+ $('board').innerHTML=html
+}
+function choose(i){
+ if(!challenge()){notice(complete(lesson)?'Use the arrows to review or replay the lesson.':'Continue to the next challenge to play.');return}
+ const s=state(),opts=legal.filter(m=>m.a===selected&&m.z===i)
+ if(opts.length===1)return attempt(opts[0])
+ if(opts.length>1){
+  show('Promote to',opts.map(m=>'<button class="promote" aria-label="'+names[m.u.toLowerCase()]+'">'+piece(s.c==='w'?m.u:m.u.toLowerCase())+'</button>').join(''))
+  panel.querySelectorAll('.promote').forEach((b,j)=>b.onclick=()=>{panel.close();attempt(opts[j])})
+  return
+ }
+ if(C.side(s.b[i])===s.c){
+  selected=selected===i?-1:i;feedback=''
+  if(selected>=0&&!legal.some(m=>m.a===selected))feedback='That piece has no legal move here.'
+ }else feedback=selected<0?'Select a '+color(s).toLowerCase()+' piece first.':'That move isn’t legal. Choose a marked square or select a different piece.'
+ paint();coach()
+}
+function attempt(m){
+ let goal=lesson.moves[pos]
+ if(m.a===goal.a&&m.z===goal.z&&m.u===goal.u)return finish('Correct')
+ feedback=C.san(state(),m,legal)+' is legal, but the lesson follows a different move. Try again.'
+ selected=-1;paint();coach()
+}
+function finish(outcome){
+ if(!solved(pos))record().done.push(pos)
+ go(pos+1,outcome)
+}
+function historyBar(){
+ const to=lesson.points.find(i=>!solved(i))??lesson.moves.length
+ $('prev').disabled=pos===0;$('next').disabled=pos>=to
+ let html='<button data-at="0" class="'+(pos===0?'active':'')+'">Start</button>'
+ lesson.moves.slice(0,to).forEach((m,i)=>{
+  if(i===0||m.num.endsWith('.')&&!m.num.endsWith('...'))html+='<span>'+m.num+'</span>'
+  html+='<button class="'+(pos===i+1?'active':'')+'" data-at="'+(i+1)+'">'+esc(m.label)+'</button>'
+ })
+ let track=$('track');track.innerHTML=html
+ const b=track.querySelector('.active')
+ if(b)track.scrollLeft+=b.getBoundingClientRect().left-track.getBoundingClientRect().left-track.clientWidth/2+b.clientWidth/2
+}
+function coach(){
+ const s=state(),l=lesson,r=record(),points=l.points,prev=l.moves[pos-1],asking=challenge(),n=nextPoint()
+ let total=points.length,idx=points.filter(i=>i<=pos-(result?1:0)).length
+ $('counter').textContent=(complete(l)?'Complete':'Challenge '+Math.max(1,idx)+' of '+total)
+ $('meter').innerHTML=points.map(i=>'<i class="'+(solved(i)?'done':i===pos?'current':'')+'"></i>').join('')
+ let head,prompt,actions,extra=feedback
+ if(asking){
+  head='<span class="disc '+(s.c==='b'?'black':'')+'"></span>'+color(s)+' to move'
+  prompt=step(pos)[0]
+  if(l.notes[pos]&&!hint&&!feedback)extra=l.notes[pos]
+  actions=action('hint',hint?'Hide hint':'Hint','hint',true)+action('reveal','Show move','eye')
+  if(hint)extra=(feedback?feedback+' ':'')+step(pos)[1]
+ }else{
+  const done=complete(l)&&pos===l.moves.length
+  head=(result==='Correct'?icon('check'):'')+esc((result?result+' · ':'')+(prev?prev.num+' '+prev.label:'Starting position'))
+  prompt=(pos>0&&step(pos-1)?.[2])||l.notes[pos]||(done?'Lesson complete. Replay the line to practice recalling the moves.':pos===0?l.focus:'Study the position, then use the arrows to follow the game one move at a time.')
+  if(done){
+   let after=lessons[lessons.indexOf(l)+1]
+   actions=action('again','Replay','rewind')+action('advance',after?'Next lesson':'Library',after?'arrow':'library',true)
+  }else{
+   actions=action('continue',n!=null?'Next challenge':'Go to finish','arrow',true)
+   if(pos+1<(n??l.moves.length))actions+=action('walk','Step','next')
+  }
+ }
+ $('turn').innerHTML=head
+ $('prompt').textContent=prompt;$('prompt').className=asking?'':'note'
+ $('feedback').textContent=extra;$('actions').innerHTML=actions
+ if(asking){
+  $('hint').onclick=()=>{hint=!hint;feedback='';paint();coach();if(hint)$('actions').scrollIntoView({block:'nearest'})}
+  $('reveal').onclick=()=>finish('Lesson move')
+ }else if($('again')){
+  $('again').onclick=()=>{r.done=[];go(points[0]);window.scrollTo(0,0)}
+  $('advance').onclick=()=>{let l2=lessons[lessons.indexOf(l)+1];if(l2)openLesson(l2);else library('All')}
+ }else{
+  $('continue').onclick=()=>go(n??l.moves.length)
+  if($('walk'))$('walk').onclick=()=>go(pos+1)
+ }
+}
+function library(tab=filter){
+ filter=tab
+ let list=lessons.filter(l=>tab==='All'||tab===l.category||tab==='Saved'&&saved.includes(l.id))
+ let html='<div class="meta"><span>'+lessons.filter(complete).length+' of '+lessons.length+' lessons completed</span>'+action('import','Add game','plus')+'</div>'
+ html+='<div class="tabs">'+['All',...cats.filter(c=>lessons.some(l=>l.category===c)),'Saved'].map(t=>'<button data-tab="'+t+'" class="'+(tab===t?'on':'')+'">'+t+'</button>').join('')+'</div>'
+ if(!list.length)html+='<p>Bookmark a lesson using the ribbon above the board. It will appear here.</p>'
+ for(const [j,c] of cats.entries()){
+  const group=list.filter(l=>l.category===c)
+  if(!group.length)continue
+  html+='<h3>'+c+'</h3>'
+  for(const l of group){
+   let done=progress[l.id]?.done.length||0
+   html+='<div class="row"><button data-id="'+l.id+'"><span class="thumb">'+piece('NBRKQ'[j])+'</span><div><strong>'+esc(l.title)+'</strong><small>'+esc(l.focus)+'</small></div><em>'+(complete(l)?icon('check'):done+'/'+l.points.length)+'</em></button>'+(imports.some(t=>t.id===l.id)?'<button aria-label="Delete game" data-remove="'+l.id+'">'+icon('trash')+'</button>':'')+'</div>'
+  }
+ }
+ if(imports.length)html+='<p><button id="export" class="wide">Export imported lessons (.js)</button></p>'
+ show('Lesson library',html)
+ $('import').onclick=importForm
+ for(const b of panel.querySelectorAll('[data-tab]'))b.onclick=()=>library(b.dataset.tab)
+ for(const b of panel.querySelectorAll('[data-id]'))b.onclick=()=>openLesson(lessons.find(l=>l.id===b.dataset.id))
+ for(const b of panel.querySelectorAll('[data-remove]'))b.onclick=()=>removeGame(b.dataset.remove)
+ if($('export'))$('export').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['Tempo.add('+JSON.stringify(imports,null,2).replace(/</g,'\\u003c')+')\n'],{type:'text/javascript'}));a.download='my-games.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ }
+}
+function removeGame(id){
+ show('Remove game?', '<p>This deletes the imported game and its progress from this browser.</p><div class="buttons">'+action('cancel','Cancel')+action('remove','Remove','trash',true)+'</div>')
+ $('cancel').onclick=()=>library()
+ $('remove').onclick=()=>{
+  imports=imports.filter(l=>l.id!==id);lessons=lessons.filter(l=>l.id!==id)
+  saved=saved.filter(i=>i!==id);delete progress[id];save('saved',saved);save('progress',progress);save('games',imports)
+  if(lesson.id===id)openLesson(lessons[0])
+  library('All')
+ }
+}
+function importForm(){
+ show('Add a game', `<p>Load one PGN game or paste its moves. Comments in braces appear after the move. Only the main line is played.</p>
+ <input type="file" id="file" accept=".pgn,.txt">
+ <label>Moves or PGN<textarea id="pgn" placeholder="1. e4 e5 2. Nf3 {Attack the e5 pawn.} Nc6 3. Bc4" spellcheck="false"></textarea></label>
+ <label>Lesson title (optional)<input id="custom" maxlength="85" placeholder="Use player names"></label>
+ <label>Practice as<select id="side"><option>White</option><option>Black</option></select></label>
+ <label><input type="checkbox" id="annotated"> Only guess moves with comments</label>
+ <p>Saved in this browser. Export your games from the library to keep a copy.</p><p id="err" role="alert"></p>
+ <div class="buttons">${action('cancel','Cancel')}${action('load','Add game','plus',true)}</div>`)
+ $('cancel').onclick=()=>library()
+ $('file').onchange=async e=>{const f=e.target.files[0];if(f){if(f.size>100000)return $('err').textContent='Choose one game under 100 KB.';$('pgn').value=await f.text()}}
+ $('load').onclick=()=>{
+  try{
+   let pgn=$('pgn').value.trim()
+   if(pgn.length>100000||(pgn.match(/^\s*\[Event\s/gm)||[]).length>1)throw Error('Enter one game under 100,000 characters.')
+   const g=C.parse(pgn),black=$('side').value==='Black',steps={}
+   g.moves.forEach((m,i)=>{
+    if((g.states[i].c==='b')!==black||$('annotated').checked&&!g.notes[i+1])return
+    steps[m.num]=['What did '+color(g.states[i])+' play here?','Move the '+names[g.states[i].b[m.a].toLowerCase()]+' on '+C.name(m.a)+'.',g.notes[i+1]||'The game continued with '+m.num+' '+m.label+'.']
+   })
+   if(!Object.keys(steps).length)throw Error('No matching moves. Check the selected side or turn off the comments filter.')
+   const t=g.tags,l={id:'game-'+Date.now(),category:'Imported',title:$('custom').value.trim()||[t.White,t.Black].filter(Boolean).join(' vs. ')||'My game',focus:[t.Event,t.Date?.slice(0,4),$('side').value+' to play'].filter(Boolean).join(' · '),pgn,black,steps}
+   let compiled=compile(l);imports.push(l);save('games',imports);lessons.push(compiled);openLesson(compiled)
+  }catch(e){$('err').textContent=e.message}
+ }
+}
+for(const el of document.querySelectorAll('[data-i]'))el.insertAdjacentHTML('afterbegin',icon(el.dataset.i))
+$('logo').innerHTML=piece('N')
+$('library').onclick=()=>library('All')
+$('save').onclick=()=>{
+ const id=lesson.id
+ saved=saved.includes(id)?saved.filter(i=>i!==id):[...saved,id]
+ save('saved',saved);mark();notice(saved.includes(id)?'Bookmarked in Library':'Bookmark removed')
+}
+$('prev').onclick=()=>go(pos-1)
+$('next').onclick=()=>{if(!challenge())go(pos+1)}
+$('flip').onclick=()=>{flipped=!flipped;paint()}
+$('restart').onclick=()=>go(0)
+$('track').onclick=e=>{const b=e.target.closest('[data-at]');if(b)go(+b.dataset.at)}
+$('board').onclick=e=>{const b=e.target.closest('[data-sq]');if(b)choose(C.index(b.dataset.sq))}
+$('close').onclick=()=>panel.close()
+panel.onclick=e=>{if(e.target===panel)panel.close()}
+$('help').onclick=()=> show('How to play',`<h3>Find the lesson move</h3><p>Tap a piece, then a marked square. To castle, move the king two squares. Use Hint to highlight the piece or Show move to see the answer. Other legal moves may be good too. Tempo checks the recorded line and does not evaluate alternatives.</p>
+<h3>Review the line</h3><p>Use the arrows under the board to step through moves. From start rewinds the position. Next challenge skips ahead to the next question. At the end, Replay clears the lesson’s answers.</p>
+<h3>Read the moves</h3><p>K is king, Q queen, R rook, B bishop and N knight. Pawns have no letter. An x means a capture, + is check and # is mate. O-O is short castling and O-O-O is long castling.</p>
+<h3>Your library</h3><p>The ribbon bookmarks a lesson. Progress counts both solved and revealed moves. Games, progress and bookmarks stay in this browser when storage is available.</p>`)
+document.addEventListener('keydown',e=>{if(panel.open)return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()})
+openLesson(lessons.find(l=>l.id===read('last',''))||lessons[0])
+</script>
+</body>
+</html>
