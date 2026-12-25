@@ -30,6 +30,13 @@ nav{gap:9px}
 #save[aria-pressed=true] svg{fill:var(--pine)}
 #library{padding:0 15px;border:1px solid var(--edge);border-radius:30px;min-height:39px}
 #library svg{width:18px}
+#puzzles{background:#f3ebd6;color:#694916;border-radius:30px;min-height:39px;padding:0 15px;font-weight:700}
+.puzzle-banner{background:var(--mint);border:1px solid var(--edge);padding:12px 14px;border-radius:12px;margin:14px 0;color:var(--pine);font-size:14px}
+.puzzle-banner strong{display:block;font-size:16px;margin-bottom:3px}
+.puzzle-tier{color:#694916;border-left:3px solid var(--gold);padding-left:8px}
+#content .puzzle-banner p{margin:2px 0;color:var(--pine)}
+@media(max-width:800px){#puzzles{min-height:35px;padding:0 9px;font-size:13px}}
+@media(max-width:359px){#logo{display:none}#puzzles{padding:0 7px}#library{padding:0 8px}}
 main{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(320px,1fr);grid-template-rows:auto 1fr;gap:0 clamp(36px,6vw,82px);margin:clamp(28px,6vh,78px) auto;width:min(1060px,92%,calc(120vh + 130px))}
 .intro{align-self:end;padding-top:clamp(12px,5vh,60px);min-width:0}
 .play{grid-area:1/1/3/2;min-width:0}
@@ -136,7 +143,7 @@ dialog section{padding:0 16px 20px}
 <body>
 <header><div class="bar">
 <div class="brand"><span id="logo"></span>Tempo</div>
-<nav><button id="library" data-i="library">Library</button><button id="save" class="square" aria-label="Bookmark lesson" data-i="save"></button></nav>
+<nav><button id="puzzles" aria-label="Puzzle playground">Puzzles</button><button id="library" data-i="library">Library</button><button id="save" class="square" aria-label="Bookmark lesson" data-i="save"></button></nav>
 </div></header>
 <main>
 <section class="intro">
@@ -452,13 +459,371 @@ return {piece,icon}
  }}
 ])
 </script>
+<script>Tempo.add([
+  {
+    "id": "puzzle-backrank",
+    "category": "Puzzles",
+    "level": "Rookie",
+    "title": "The castle’s secret door",
+    "focus": "Back-rank mate",
+    "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+    "pgn": "1.Ra8#",
+    "black": false,
+    "steps": {
+      "1.": [
+        "The king is trapped behind its own pawns. Find checkmate in one move.",
+        "The rook can travel all the way up the a-file.",
+        "Ra8 is checkmate! Black’s own pawns close the escape doors."
+      ]
+    }
+  },
+  {
+    "id": "puzzle-queen-kiss",
+    "category": "Puzzles",
+    "level": "Rookie",
+    "title": "The queen’s royal hug",
+    "focus": "Protected queen mate",
+    "fen": "7k/8/5KQ1/8/8/8/8/8 w - - 0 1",
+    "pgn": "1.Qg7#",
+    "black": false,
+    "steps": {
+      "1.": [
+        "Give checkmate in one move. Your king is the queen’s bodyguard.",
+        "Get the queen next to the black king, on a square your king protects.",
+        "Qg7 is mate. The king can’t capture the queen because White’s king protects her."
+      ]
+    }
+  },
+  {
+    "id": "puzzle-smother",
+    "category": "Puzzles",
+    "level": "Rookie",
+    "title": "The jumping knight",
+    "focus": "Smothered mate",
+    "fen": "6rk/6pp/8/4N3/8/8/8/6K1 w - - 0 1",
+    "pgn": "1.Nf7#",
+    "black": false,
+    "steps": {
+      "1.": [
+        "The black king is boxed in by its own army. Can your knight jump to checkmate?",
+        "A knight checks from an L-shaped jump. Look at f7.",
+        "Nf7 is smothered mate. The king’s own rook and pawns leave it nowhere to go."
+      ]
+    }
+  },
+  {
+    "id": "puzzle-black-backrank",
+    "category": "Puzzles",
+    "level": "Rookie",
+    "title": "Black strikes back",
+    "focus": "Back-rank mate · Black",
+    "fen": "r5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1",
+    "pgn": "1...Ra1#",
+    "black": true,
+    "steps": {
+      "1...": [
+        "You’re playing Black this time. Catch the white king in one move.",
+        "The rook can slide straight down the a-file.",
+        "Ra1 is checkmate. The white king is trapped behind its own pawns."
+      ]
+    }
+  },
+  {
+    "id": "puzzle-promotion",
+    "category": "Puzzles",
+    "level": "Rookie",
+    "title": "A pawn’s superpower",
+    "focus": "Rook promotion mate",
+    "fen": "7k/4P1pp/8/8/8/8/8/K7 w - - 0 1",
+    "pgn": "1.e8=R#",
+    "black": false,
+    "steps": {
+      "1.": [
+        "Promote your pawn to a ROOK and give checkmate. You don’t need a queen!",
+        "Tap the e7 pawn, move it to e8, then choose the rook.",
+        "A rook is enough! Reaching the eighth rank changes the pawn into a rook that checks along the back rank. A queen would also mate, but this mission calls for a rook."
+      ]
+    }
+  },
+  {
+    "id": "puzzle-ladder",
+    "category": "Puzzles",
+    "level": "Rookie",
+    "title": "The ladder trap",
+    "focus": "Two-rook mate",
+    "fen": "7k/8/6R1/5R2/8/8/8/6K1 w - - 0 1",
+    "pgn": "1.Rh5#",
+    "black": false,
+    "steps": {
+      "1.": [
+        "One rook shuts the escape route. Move the other rook to finish the ladder mate.",
+        "The rook on g6 already controls the g-file. Send the rook on f5 to the h-file.",
+        "Rh5 is checkmate. One rook controls the h-file and the other controls the g-file."
+      ]
+    }
+  },
+  {
+    "id": "puzzle-fork",
+    "category": "Puzzles",
+    "level": "Detective",
+    "title": "One knight, two targets",
+    "focus": "King-and-queen fork",
+    "fen": "4k3/7q/8/3N4/8/8/8/K7 w - - 0 1",
+    "pgn": "1.Nf6+ Kf8 2.Nxh7+",
+    "black": false,
+    "steps": {
+      "1.": [
+        "Find a knight jump that attacks the king AND the queen at the same time.",
+        "The queen sits on h7. Find a square that is a knight’s move from both h7 and e8.",
+        "Nf6+ forks the royal pair. A knight’s check cannot be blocked."
+      ],
+      "2.": [
+        "The king moved. Now grab your prize.",
+        "The queen is still on h7.",
+        "Nxh7+ wins the queen with another check. Nice double attack!"
+      ]
+    }
+  },
+  {
+    "id": "puzzle-rook-skewer",
+    "category": "Puzzles",
+    "level": "Detective",
+    "title": "The royal kebab",
+    "focus": "Rook skewer",
+    "fen": "4q3/4k3/R7/3K4/8/8/8/8 w - - 0 1",
+    "pgn": "1.Re6+ Kf7 2.Rxe8",
+    "black": false,
+    "steps": {
+      "1.": [
+        "Skewer the king and the queen behind it with your rook. Make sure your rook is protected.",
+        "The white king protects e6. Put your rook on that square to give check.",
+        "Re6+ forces the king away from the queen’s hiding place."
+      ],
+      "2.": [
+        "The king stepped aside. Capture the queen.",
+        "Keep the rook on the e-file.",
+        "Rxe8 wins the queen. Even if Black captures the rook next, trading a rook for a queen is a big gain."
+      ]
+    }
+  },
+  {
+    "id": "puzzle-bishop-skewer",
+    "category": "Puzzles",
+    "level": "Detective",
+    "title": "The diagonal laser",
+    "focus": "Bishop skewer",
+    "fen": "B5q1/5k2/8/8/8/8/8/K7 w - - 0 1",
+    "pgn": "1.Bd5+ Kf6 2.Bxg8",
+    "black": false,
+    "steps": {
+      "1.": [
+        "Line up your bishop so its diagonal goes through the king and then the queen.",
+        "Find the diagonal from g8 through f7 and e6. The bishop can reach d5.",
+        "Bd5+ makes the king step off the diagonal."
+      ],
+      "2.": [
+        "The queen is exposed. Can the bishop reach it?",
+        "Trace d5, e6, f7, g8.",
+        "Bxg8 wins the queen. A bishop can skewer pieces just like a rook, but on diagonals."
+      ]
+    }
+  },
+  {
+    "id": "puzzle-pinned-guard",
+    "category": "Puzzles",
+    "level": "Detective",
+    "title": "The frozen guard",
+    "focus": "Absolute pin",
+    "fen": "4k3/4n3/2r5/8/8/2Q5/8/4R1K1 w - - 0 1",
+    "pgn": "1.Qxc6+",
+    "black": false,
+    "steps": {
+      "1.": [
+        "The knight looks like it guards the rook. But can it actually move? Win the black rook with your queen.",
+        "If the knight leaves e7, your rook attacks the king on e8.",
+        "Qxc6+ wins the rook. The knight is pinned to its king, so it cannot capture the queen."
+      ]
+    }
+  },
+  {
+    "id": "puzzle-discovery",
+    "category": "Puzzles",
+    "level": "Detective",
+    "title": "Surprise from behind",
+    "focus": "Discovered check",
+    "fen": "4k3/7q/8/8/4B3/8/8/4R1K1 w - - 0 1",
+    "pgn": "1.Bxh7+",
+    "black": false,
+    "steps": {
+      "1.": [
+        "Your bishop is blocking your rook’s laser beam. Can it capture the queen and uncover a check?",
+        "Follow the bishop’s diagonal from e4 to h7.",
+        "Bxh7+ wins the queen while the rook delivers a discovered check. Two pieces worked together."
+      ]
+    }
+  },
+  {
+    "id": "puzzle-pawn-fork",
+    "category": "Puzzles",
+    "level": "Detective",
+    "title": "Small but mighty",
+    "focus": "Pawn fork",
+    "fen": "6k1/8/3r1q2/8/3PP3/8/8/6K1 w - - 0 1",
+    "pgn": "1.e5 Qf7 2.exd6",
+    "black": false,
+    "steps": {
+      "1.": [
+        "A tiny pawn can threaten two big pieces. Advance the right pawn to fork the rook and queen.",
+        "The e4 pawn is protected on e5 by the pawn on d4.",
+        "e5 attacks d6 and f6 at once. Black chooses to move the queen."
+      ],
+      "2.": [
+        "The queen escaped. Take the other target.",
+        "Pawns capture diagonally, not straight ahead.",
+        "exd6 wins the rook. Don’t underestimate a pawn!"
+      ]
+    }
+  },
+  {
+    "id": "puzzle-boss-knight",
+    "category": "Puzzles",
+    "level": "Boss",
+    "title": "The knight’s quiet trick",
+    "focus": "Mate in two · Black",
+    "fen": "3k4/8/8/7n/6q1/8/8/7K b - - 0 1",
+    "pgn": "1...Nf4 2.Kh2 Qg2#",
+    "black": true,
+    "steps": {
+      "1...": [
+        "Boss battle: Black can force mate in two. The first move is not a check. Arrange a bodyguard for the queen.",
+        "Bring the knight to f4 so it protects g2. The white king can only go to h2.",
+        "Nf4 covers g2 and leaves only Kh2. Now the queen has a protected landing square."
+      ],
+      "2...": [
+        "Finish with checkmate.",
+        "The knight protects g2.",
+        "Qg2 is mate. The quiet knight move was the key!"
+      ]
+    }
+  },
+  {
+    "id": "puzzle-boss-queen-bishop",
+    "category": "Puzzles",
+    "level": "Boss",
+    "title": "The corner chase",
+    "focus": "Mate in two · Queen & bishop",
+    "fen": "k7/2Q5/7K/8/1B6/8/8/8 w - - 0 1",
+    "pgn": "1.Qc8+ Ka7 2.Bc5#",
+    "black": false,
+    "steps": {
+      "1.": [
+        "Mate in two: use your queen to drive the king out of the corner, then finish with the bishop.",
+        "The queen can check along the eighth rank without opening another escape.",
+        "Qc8+ leaves Ka7 as the only legal reply."
+      ],
+      "2.": [
+        "The queen guards the escape squares. Find the bishop checkmate.",
+        "From c5 the bishop attacks a7 along the b6 diagonal.",
+        "Bc5 is mate! The bishop checks and the queen seals the king’s escape."
+      ]
+    }
+  },
+  {
+    "id": "puzzle-boss-quiet-king",
+    "category": "Puzzles",
+    "level": "Boss",
+    "title": "The king joins the team",
+    "focus": "Mate in two · Quiet move",
+    "fen": "8/k7/3K2R1/8/8/8/8/5B2 w - - 0 1",
+    "pgn": "1.Kc7 Ka8 2.Ra6#",
+    "black": false,
+    "steps": {
+      "1.": [
+        "Mate in two. Instead of attacking right away, move your king to take away Black’s escape squares.",
+        "Kc7 covers b6, b7 and b8. The rook already guards a6.",
+        "Kc7 restricts the black king so it must retreat to a8."
+      ],
+      "2.": [
+        "Now send in the rook for the finishing move.",
+        "The bishop on f1 protects a6, and your king guards b7 and b8.",
+        "Ra6 is mate. Your king and bishop did the quiet work first."
+      ]
+    }
+  },
+  {
+    "id": "puzzle-boss-rooks",
+    "category": "Puzzles",
+    "level": "Boss",
+    "title": "Double-rook raid",
+    "focus": "Mate in two · Two rooks",
+    "fen": "8/7k/3R4/8/3p4/2R5/8/5K2 w - - 0 1",
+    "pgn": "1.Rc7+ Kh8 2.Rd8#",
+    "black": false,
+    "steps": {
+      "1.": [
+        "Force mate in two. Use one rook to chase the king to the back rank.",
+        "Give check with the rook on c3 from c7. The other rook guards the sixth rank.",
+        "Rc7+ forces the king to the eighth rank, whether it chooses g8 or h8."
+      ],
+      "2.": [
+        "The king fled to the back rank. Finish with the other rook.",
+        "Move the rook on d6 to d8.",
+        "Rd8 is checkmate. The rook on c7 prevents the king from returning to the seventh rank."
+      ]
+    }
+  },
+  {
+    "id": "puzzle-boss-bishop",
+    "category": "Puzzles",
+    "level": "Boss",
+    "title": "The invisible wall",
+    "focus": "Mate in two · Quiet rook",
+    "fen": "8/p7/8/8/8/8/k1B5/2K1R3 w - - 0 1",
+    "pgn": "1.Re4 a6 2.Ra4#",
+    "black": false,
+    "steps": {
+      "1.": [
+        "Mate in two. The bishop and king already cover escape squares. Get your rook ready without checking.",
+        "Move your rook to e4 so it can reach the a-file in one more move.",
+        "Re4 works against every legal defense: Ka1, Ka3, a6 or a5. Each allows Ra4 mate."
+      ],
+      "2.": [
+        "Black pushed its pawn. Checkmate on the a-file.",
+        "Move from e4 to a4.",
+        "Ra4 is mate. The rook controls the a-file, the bishop covers b1 and b3, and the king covers b2. Teamwork wins!"
+      ]
+    }
+  },
+  {
+    "id": "puzzle-boss-final",
+    "category": "Puzzles",
+    "level": "Boss",
+    "title": "The final boss",
+    "focus": "Mate in two · Queen & knight",
+    "fen": "8/k7/3P4/5p2/1N3K2/3Q4/8/8 w - - 0 1",
+    "pgn": "1.Qa6+ Kb8 2.Nc6#",
+    "black": false,
+    "steps": {
+      "1.": [
+        "Final boss: force mate in two. Combine a queen check with a jumping knight.",
+        "The knight protects a6, so the queen can safely check there.",
+        "Qa6+ leaves the king only b8. The queen now covers a7, a8 and b7."
+      ],
+      "2.": [
+        "Last move! Checkmate with a knight jump.",
+        "The knight on b4 can jump to c6 to attack the king on b8.",
+        "Nc6 is checkmate. The queen guards the escape squares, the knight delivers the blow, and the pawn on d6 protects c7."
+      ]
+    }
+  }
+])</script>
 <script>'use strict'
 const $=id=>document.getElementById(id), {icon,piece}=Art, C=Chess
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const storagePrefix='tempo.v1.'+location.pathname.replace(/index\.html$/,'')+':'
 const color=s=>s.c==='w'?'White':'Black'
 const names={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'}
-const panel=$('panel'), cats=['Openings','Middlegame','Endgames','Master games','Imported']
+const panel=$('panel'), cats=['Openings','Middlegame','Endgames','Master games','Puzzles','Imported']
 let timer
 function notice(t){$('notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',3200)}
 function read(k,def){try{return JSON.parse(localStorage.getItem(storagePrefix+k))??def}catch{return def}}
@@ -495,11 +860,11 @@ function openLesson(l){
  progress[l.id]??={done:[],pos:l.points[0]}
  const r=record()
  r.done=r.done.filter(i=>l.points.includes(i))
- $('category').textContent=l.category
+ $('category').textContent=l.category==='Puzzles'?l.level+' puzzle':l.category
  $('title').textContent=l.title
  document.title=l.title+' · Tempo'
  $('byline').textContent=l.focus||''
- $('byline').className=['Master games','Imported'].includes(l.category)?'match':''
+ $('byline').className=['Master games','Imported','Puzzles'].includes(l.category)?'match':''
  mark()
  go(Math.min(r.pos,l.points.find(i=>!solved(i))??l.moves.length))
  window.scrollTo(0,0)
@@ -545,7 +910,7 @@ function choose(i){
 function attempt(m){
  let goal=lesson.moves[pos]
  if(m.a===goal.a&&m.z===goal.z&&m.u===goal.u)return finish('Correct')
- feedback=C.san(state(),m,legal)+' is legal, but the lesson follows a different move. Try again.'
+ feedback=C.san(state(),m,legal)+(lesson.category==='Puzzles'?' is legal, but doesn’t complete this mission. Look again, or tap Hint.':' is legal, but the lesson follows a different move. Try again.')
  selected=-1;paint();coach()
 }
 function finish(outcome){
@@ -578,11 +943,11 @@ function coach(){
   if(hint)extra=(feedback?feedback+' ':'')+step(pos)[1]
  }else{
   const done=complete(l)&&pos===l.moves.length
-  head=(result==='Correct'?icon('check'):'')+esc((result?result+' · ':'')+(prev?prev.num+' '+prev.label:'Starting position'))
+  head=(result==='Correct'?icon('check'):'')+esc((done&&l.category==='Puzzles'?'Puzzle cleared! · ':result?result+' · ':'')+(prev?prev.num+' '+prev.label:'Starting position'))
   prompt=(pos>0&&step(pos-1)?.[2])||l.notes[pos]||(done?'Lesson complete. Replay the line to practice recalling the moves.':pos===0?l.focus:'Study the position, then use the arrows to follow the game one move at a time.')
   if(done){
-   let after=lessons[lessons.indexOf(l)+1]
-   actions=action('again','Replay','rewind')+action('advance',after?'Next lesson':'Library',after?'arrow':'library',true)
+   let after=lessons[lessons.indexOf(l)+1],puzzle=l.category==='Puzzles';if(puzzle&&after?.category!=='Puzzles')after=null
+   actions=action('again','Replay','rewind')+action('advance',after?(puzzle?'Next puzzle':'Next lesson'):(puzzle?'Puzzles':'Library'),after?'arrow':'library',true)
   }else{
    actions=action('continue',n!=null?'Next challenge':'Go to finish','arrow',true)
    if(pos+1<(n??l.moves.length))actions+=action('walk','Step','next')
@@ -596,7 +961,7 @@ function coach(){
   $('reveal').onclick=()=>finish('Lesson move')
  }else if($('again')){
   $('again').onclick=()=>{r.done=[];go(points[0]);window.scrollTo(0,0)}
-  $('advance').onclick=()=>{let l2=lessons[lessons.indexOf(l)+1];if(l2)openLesson(l2);else library('All')}
+  $('advance').onclick=()=>{let l2=lessons[lessons.indexOf(l)+1];if(l2&&(l.category!=='Puzzles'||l2.category==='Puzzles'))openLesson(l2);else library(l.category==='Puzzles'?'Puzzles':'All')}
  }else{
   $('continue').onclick=()=>go(n??l.moves.length)
   if($('walk'))$('walk').onclick=()=>go(pos+1)
@@ -605,20 +970,27 @@ function coach(){
 function library(tab=filter){
  filter=tab
  let list=lessons.filter(l=>tab==='All'||tab===l.category||tab==='Saved'&&saved.includes(l.id))
- let html='<div class="meta"><span>'+lessons.filter(complete).length+' of '+lessons.length+' lessons completed</span>'+action('import','Add game','plus')+'</div>'
+ let tally=tab==='Puzzles'?list:lessons
+ let html='<div class="meta"><span>'+tally.filter(complete).length+' of '+tally.length+' '+(tab==='Puzzles'?'puzzles':'lessons')+' completed</span>'+action('import','Add game','plus')+'</div>'
  html+='<div class="tabs">'+['All',...cats.filter(c=>lessons.some(l=>l.category===c)),'Saved'].map(t=>'<button data-tab="'+t+'" class="'+(tab===t?'on':'')+'">'+t+'</button>').join('')+'</div>'
+ if(tab==='Puzzles')html+='<div class="puzzle-banner"><strong>♟ Puzzle playground</strong><p>Start with Rookie, hunt royal treasures as a Detective, then tackle the Boss battles. No timer: think, try and learn!</p></div>'
  if(!list.length)html+='<p>Bookmark a lesson using the ribbon above the board. It will appear here.</p>'
  for(const [j,c] of cats.entries()){
   const group=list.filter(l=>l.category===c)
   if(!group.length)continue
-  html+='<h3>'+c+'</h3>'
+  if(c!=='Puzzles'||tab!=='Puzzles')html+='<h3>'+c+'</h3>'
+  let tier=''
   for(const l of group){
+   if(c==='Puzzles'&&tier!==l.level){
+    tier=l.level;let t=group.filter(x=>x.level===tier);let labels={Rookie:'1 · Rookie: mate in one',Detective:'2 · Detective: win material',Boss:'3 · Boss battles: mate in two'}
+    html+='<h3 class="puzzle-tier">'+labels[tier]+' · '+t.filter(complete).length+'/'+t.length+'</h3>'
+   }
    let done=progress[l.id]?.done.length||0
-   html+='<div class="row"><button data-id="'+l.id+'"><span class="thumb">'+piece('NBRKQ'[j])+'</span><div><strong>'+esc(l.title)+'</strong><small>'+esc(l.focus)+'</small></div><em>'+(complete(l)?icon('check'):done+'/'+l.points.length)+'</em></button>'+(imports.some(t=>t.id===l.id)?'<button aria-label="Delete game" data-remove="'+l.id+'">'+icon('trash')+'</button>':'')+'</div>'
+   html+='<div class="row"><button data-id="'+l.id+'"><span class="thumb">'+piece('NBRKNQ'[j])+'</span><div><strong>'+esc(l.title)+'</strong><small>'+esc(l.focus)+'</small></div><em>'+(complete(l)?icon('check'):done+'/'+l.points.length)+'</em></button>'+(imports.some(t=>t.id===l.id)?'<button aria-label="Delete game" data-remove="'+l.id+'">'+icon('trash')+'</button>':'')+'</div>'
   }
  }
  if(imports.length)html+='<p><button id="export" class="wide">Export imported lessons (.js)</button></p>'
- show('Lesson library',html)
+ show(tab==='Puzzles'?'Puzzle playground':'Lesson library',html)
  $('import').onclick=importForm
  for(const b of panel.querySelectorAll('[data-tab]'))b.onclick=()=>library(b.dataset.tab)
  for(const b of panel.querySelectorAll('[data-id]'))b.onclick=()=>openLesson(lessons.find(l=>l.id===b.dataset.id))
@@ -666,6 +1038,7 @@ function importForm(){
 for(const el of document.querySelectorAll('[data-i]'))el.insertAdjacentHTML('afterbegin',icon(el.dataset.i))
 $('logo').innerHTML=piece('N')
 $('library').onclick=()=>library('All')
+$('puzzles').onclick=()=>library('Puzzles')
 $('save').onclick=()=>{
  const id=lesson.id
  saved=saved.includes(id)?saved.filter(i=>i!==id):[...saved,id]
@@ -679,7 +1052,7 @@ $('track').onclick=e=>{const b=e.target.closest('[data-at]');if(b)go(+b.dataset.
 $('board').onclick=e=>{const b=e.target.closest('[data-sq]');if(b)choose(C.index(b.dataset.sq))}
 $('close').onclick=()=>panel.close()
 panel.onclick=e=>{if(e.target===panel)panel.close()}
-$('help').onclick=()=> show('How to play',`<h3>Find the lesson move</h3><p>Tap a piece, then a marked square. To castle, move the king two squares. Use Hint to highlight the piece or Show move to see the answer. Other legal moves may be good too. Tempo checks the recorded line and does not evaluate alternatives.</p>
+$('help').onclick=()=> show('How to play',`<h3>Find the lesson move</h3><p>Tap a piece, then a marked square. To castle, move the king two squares. Use Hint to highlight the piece or Show move to see the answer. Other legal moves may be good too. Tempo checks the recorded line and does not evaluate alternatives.</p><h3>Puzzle playground</h3><p>Tap Puzzles to choose a challenge. Rookie puzzles are mate in one, Detective puzzles teach tactics, and Boss battles are forced mates in two. Use Hint if you get stuck. Try to solve before revealing the move!</p>
 <h3>Review the line</h3><p>Use the arrows under the board to step through moves. From start rewinds the position. Next challenge skips ahead to the next question. At the end, Replay clears the lesson’s answers.</p>
 <h3>Read the moves</h3><p>K is king, Q queen, R rook, B bishop and N knight. Pawns have no letter. An x means a capture, + is check and # is mate. O-O is short castling and O-O-O is long castling.</p>
 <h3>Your library</h3><p>The ribbon bookmarks a lesson. Progress counts both solved and revealed moves. Games, progress and bookmarks stay in this browser when storage is available.</p>`)
